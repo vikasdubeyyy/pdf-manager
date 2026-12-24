@@ -39,6 +39,7 @@ Then open http://localhost:8000.
 **The app has no login of its own.** Keep it on your own machine, or put it behind something that
 does authentication. `ALLOWED_EMAIL` reads a request header, so it is only safe when the app can be
 reached through Cloudflare Access and no other way.
+The footer text about who can access the app describes the author's own copy.
 
 ## How your files are handled
 
@@ -66,12 +67,6 @@ The Compress and To images tests are skipped when Ghostscript is missing.
 1. Add a function in `app/pdfops.py` and a route in `app/main.py`.
 2. Add an entry to `TOOLS` in `app/static/app.js` and an icon in `app/static/index.html`.
 3. Shared helpers live in `app/static/rules.js` and are covered by `tests/js`.
-
-## Versions and deployment
-
-`VERSION` in `app/main.py` is the only source of the version number. CI fails if the app changes
-without a new version. The workflow also deploys the author's own copy; in a fork it runs the tests
-and skips the deploy. The footer text about who can access the app describes that copy.
 
 ## License
 
