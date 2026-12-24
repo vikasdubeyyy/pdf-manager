@@ -1,0 +1,60 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version guard compares with the pushed-from commit
+      - name: Version guard (visible changes need a version bump)
+        if: github.event_name == 'push'
+        run: bash scripts/check_version_bump.sh "${{ github.event.before }}" "${{ github.sha }}"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      # Ghostscript so the Compress and To images tests run instead of being skipped
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript fonts-urw-base35
+      - run: pip install -r requirements.txt pytest httpx
+      - run: python -m pytest -q
+      # pure frontend rules (ranges, file checks, error text); Node is preinstalled on the runner
+      - run: node --test tests/js/rules.test.mjs
+
+  deploy:
+    needs: test
+    if: github.repository == 'vikasdubeyyy/pdf-manager' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: deploy-pdf-manager
+      cancel-in-progress: false   # never interrupt a deploy half way
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy over SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::error::Set the repository secrets DEPLOY_SSH_KEY, DEPLOY_HOST and DEPLOY_KNOWN_HOSTS"; exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key on the server is locked to a forced command, so the command given here is ignored.
+          # The server's output is not printed: logs of a public repository are public.
+          if ! out=$(ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o BatchMode=yes "$DEPLOY_HOST" deploy 2>&1); then
+            echo "::error::Deploy failed. Run the deploy script on the server to see why."; exit 1
+          fi
+          echo "Deployed."

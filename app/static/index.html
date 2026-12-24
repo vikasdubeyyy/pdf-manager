@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8ecdf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0e27" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Private PDF tools: merge, split, rotate, compress, watermark, convert to images and remove passwords.">
+<title>PDF Manager</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=__V__">
+<script src="theme.js?v=__V__"></script>
+<script type="module" src="app.js?v=__V__"></script>
+</head>
+<body>
+  <!-- Icon sprite (same-origin, so it works under the CSP) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 2.5h8.5L19 7v13.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14 2.5V7h5M8.5 12.5h7M8.5 16h5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.5-1.9"/></symbol>
+      <symbol id="i-merge" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="12" rx="1.5"/><path d="M10.5 8.5h8a2 2 0 0 1 2 2v10h-10a2 2 0 0 1-2-2v-3"/></symbol>
+      <symbol id="i-pages" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v4.5h-4.5"/></symbol>
+      <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M12 3.5c-2 0-3 1.3-3 3 0 1.4.8 2 1.3 3.2.3.8-.2 1.3-1 1.3H8a3 3 0 0 0-3 3v1h14v-1a3 3 0 0 0-3-3h-1.3c-.8 0-1.3-.5-1-1.3.5-1.200 1.300-1.800 1.300-3.200 0-1.700-1-3-3-3Z"/><path d="M5 20.500h14"/></symbol>
+      <symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 9.500h5.500V4M20 9.500h-5.500V4M4 14.500h5.500V20M20 14.500h-5.500V20"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-4.500 3.500 3 3-2.500 5 4"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.500V4M7.500 8.500 12 4l4.500 4.500M4.500 15v3.500a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500V15"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.500h8.500L19 7v13.500a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14 2.500V7h5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.500 5.900A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.600 3.400M6.400 7.400C3.800 9.200 2.500 12 2.500 12s3.500 6.500 9.500 6.500c1.500 0 2.800-.4 4-1M9.900 9.900a3 3 0 0 0 4.200 4.200M3.500 3.500l17 17"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500 2.500 20h19L12 3.500ZM12 10v4.500M12 17.500v.01"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.500M7.500 11 12 15.500l4.500-4.500M4.500 19.500h15"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to the tools</a>
+
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="icon brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-name">PDF Manager</span>
+      </div>
+      <div class="header-tools">
+        <a class="privacy-pill" href="#privacy">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span>Private. Not stored.</span>
+        </a>
+        <button type="button" class="theme-toggle" id="themeToggle"></button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <h1>PDF tools, without the <span class="mark">clutter</span>.</h1>
+        <p>Merge, split, rotate, compress, watermark, convert and unlock PDF files.</p>
+      </section>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="PDF tools"></div>
+
+      <section class="panel" id="panel" role="tabpanel" aria-labelledby="toolTitle">
+        <div class="panel-head">
+          <h2 id="toolTitle"></h2>
+          <p class="tool-desc" id="toolDesc"></p>
+          <p class="tool-needs" id="toolNeeds"></p>
+        </div>
+
+        <div id="unavailable" class="notice notice-warn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <span>This tool needs Ghostscript, which is not installed on this server, so it is unavailable here.</span>
+        </div>
+
+        <form id="form" novalidate autocomplete="off">
+          <label class="dropzone" id="dropzone" for="file">
+            <input class="visually-hidden" type="file" id="file" accept="application/pdf,.pdf" aria-describedby="dzHint">
+            <span class="dz-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+            <span class="dz-copy">
+              <span class="dz-title" id="dzTitle">Drop your PDF here</span>
+              <span class="dz-sub" id="dzHint">or click to browse. PDF only.</span>
+            </span>
+          </label>
+
+          <ul class="rejections" id="rejections" hidden></ul>
+          <ul class="files" id="fileList" aria-label="Selected files"></ul>
+
+          <div id="fields" class="fields"></div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span id="btnLabel"></span>
+            </button>
+            <button type="button" class="btn btn-quiet" id="cancelBtn" hidden>Cancel</button>
+          </div>
+          <p class="hint" id="actionHint"></p>
+
+          <div class="progress" id="progress" hidden>
+            <div class="bar" id="bar"><span id="barFill"></span></div>
+            <p id="progressText"></p>
+          </div>
+        </form>
+
+        <p class="notice notice-error" id="alert" role="alert" hidden></p>
+        <p class="sr-status" id="status" role="status" aria-live="polite"></p>
+
+        <section class="result" id="result" hidden aria-labelledby="resultTitle">
+          <div class="result-head">
+            <span class="result-check"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3 id="resultTitle">Your file is ready</h3>
+          </div>
+          <div class="result-card">
+            <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+            <div class="file-main">
+              <span class="file-name" id="resultName"></span>
+              <span class="file-meta" id="resultMeta"></span>
+            </div>
+            <a class="btn btn-primary" id="downloadBtn" href="#">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span>Download</span>
+            </a>
+          </div>
+          <p class="result-note" id="resultNote"></p>
+          <button type="button" class="btn btn-quiet" id="resetBtn">Start over</button>
+        </section>
+      </section>
+    </main>
+
+    <footer class="foot" id="privacy">
+      <details class="privacy">
+        <summary>How your files are handled</summary>
+        <ul>
+          <li>Your PDF is sent over HTTPS to this app's own server and processed there. It is <strong>not</strong> processed in your browser.</li>
+          <li>While a request runs, the file is held in memory or in RAM-backed temporary space. It is discarded when the request ends. Nothing is written to disk or kept.</li>
+          <li>Requests are not logged. There are no analytics, cookies or third-party services on this page.</li>
+          <li>Passwords are used only for the one operation, are never stored, and are cleared from the page afterwards.</li>
+          <li>Access is limited to the owner through Cloudflare Access. Cloudflare relays the encrypted traffic as the network provider.</li>
+        </ul>
+      </details>
+      <p class="foot-meta"><span id="versionTag"></span></p>
+    </footer>
+  </div>
+</body>
+</html>
