@@ -60,7 +60,7 @@ async def privacy_guard(request: Request, call_next):
 app.add_middleware(limits.BodyCap, max_bytes=lambda: MAX_UPLOAD_BYTES * 3)
 
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 
 @app.get("/healthz")
