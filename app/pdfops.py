@@ -2,6 +2,7 @@
 temporary directory (tmpfs in production) that is deleted as soon as the call returns."""
 import io
 import math
+import os
 import shutil
 import subprocess
 import tempfile
@@ -12,7 +13,7 @@ from typing import BinaryIO, Sequence
 import pikepdf
 from pikepdf import Name
 
-GS_TIMEOUT_SECONDS = 180
+GS_TIMEOUT_SECONDS = int(os.environ.get("GS_TIMEOUT_SECONDS", "180"))
 MAX_IMAGE_PAGES = 100
 MAX_MERGE_FILES = 20
 

@@ -38,12 +38,16 @@ Then open http://localhost:8000.
 | Variable | What it does | Default |
 |---|---|---|
 | `MAX_UPLOAD_MB` | Largest file accepted | `50` |
+| `RATE_LIMIT_PER_MINUTE` | Requests one visitor may make each minute; `0` for no limit | `60` |
+| `MAX_GHOSTSCRIPT_JOBS` | Compress and To images jobs allowed at once | `1` |
+| `GS_TIMEOUT_SECONDS` | Longest a Ghostscript job may run | `180` |
 | `ALLOWED_EMAIL` | Reject API calls unless Cloudflare Access reports this email | off |
 
 **The app has no login of its own.** Keep it on your own machine, or put it behind something that
 does authentication. `ALLOWED_EMAIL` reads a request header, so it is only safe when the app can be
 reached through Cloudflare Access and no other way.
-The footer text about who can access the app describes the author's own copy.
+If you let strangers use your copy, put it behind a proxy that you trust to set `CF-Connecting-IP`
+(the rate limit uses it), and keep the container's memory, CPU and temporary space capped.
 
 ## How your files are handled
 

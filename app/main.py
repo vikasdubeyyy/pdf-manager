@@ -8,13 +8,19 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import pdfops
+from . import limits, pdfops
 
 # In production set ALLOWED_EMAIL to the address Cloudflare Access
 # authenticates; requests without a matching Access identity header are rejected.
 ALLOWED_EMAIL = os.environ.get("ALLOWED_EMAIL", "").strip().lower()
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "50"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+# Protection for a copy that strangers can reach (0 turns the rate limit off).
+RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
+MAX_GHOSTSCRIPT_JOBS = int(os.environ.get("MAX_GHOSTSCRIPT_JOBS", "1"))
+
+rate_limit = limits.RateLimit(window_seconds=60)
+ghostscript_slots = limits.Slots(MAX_GHOSTSCRIPT_JOBS)
 
 # The page loads only its own scripts, styles and fonts and talks only to its own origin.
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
@@ -36,6 +42,10 @@ async def privacy_guard(request: Request, call_next):
     if declared and declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES * 3:
         return JSONResponse({"detail": "Upload too large"}, status_code=413)
 
+    if request.url.path.startswith("/api/") and not rate_limit.allow(limits.visitor(request), RATE_LIMIT_PER_MINUTE):
+        return JSONResponse({"detail": "Too many requests. Wait a minute and try again."},
+                            status_code=429, headers={"Retry-After": "60"})
+
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -46,7 +56,11 @@ async def privacy_guard(request: Request, call_next):
     return response
 
 
-VERSION = "1.1.1"
+# Counts the bytes as they arrive, so an upload without a Content-Length cannot slip past the check above.
+app.add_middleware(limits.BodyCap, max_bytes=lambda: MAX_UPLOAD_BYTES * 3)
+
+
+VERSION = "1.2.0"
 
 
 @app.get("/healthz")
@@ -139,7 +153,8 @@ def rotate(file: UploadFile = File(...), degrees: int = Form(...), ranges: str =
 @app.post("/api/compress")
 def compress(file: UploadFile = File(...), level: str = Form("balanced"), password: str = Form("")):
     _check_size(file)
-    data, message = _run(lambda: pdfops.compress(file.file, level, password), password)
+    with ghostscript_slots.hold():
+        data, message = _run(lambda: pdfops.compress(file.file, level, password), password)
     return _file_response(data, f"{_stem(file)}-compressed.pdf", message=message)
 
 
@@ -147,7 +162,8 @@ def compress(file: UploadFile = File(...), level: str = Form("balanced"), passwo
 def to_images(file: UploadFile = File(...), fmt: str = Form("png"), dpi: int = Form(150),
               ranges: str = Form(""), password: str = Form("")):
     _check_size(file)
-    data = _run(lambda: pdfops.to_images(file.file, fmt, dpi, ranges, password), password)
+    with ghostscript_slots.hold():
+        data = _run(lambda: pdfops.to_images(file.file, fmt, dpi, ranges, password), password)
     return _file_response(data, f"{_stem(file)}-images.zip", media_type="application/zip")
 
 

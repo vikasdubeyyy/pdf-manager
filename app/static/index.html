@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#e8ecdf" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0e27" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Private PDF tools: merge, split, rotate, compress, watermark, convert to images and remove passwords.">
+<meta name="description" content="PDF tools that keep nothing: merge, split, rotate, compress, watermark, convert to images and remove passwords.">
 <title>PDF Manager</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -144,7 +144,8 @@
           <li>While a request runs, the file is held in memory or in RAM-backed temporary space. It is discarded when the request ends. Nothing is written to disk or kept.</li>
           <li>Requests are not logged. There are no analytics, cookies or third-party services on this page.</li>
           <li>Passwords are used only for the one operation, are never stored, and are cleared from the page afterwards.</li>
-          <li>Access is limited to the owner through Cloudflare Access. Cloudflare relays the encrypted traffic as the network provider.</li>
+          <li>Cloudflare is the network provider and relays the traffic to the server.</li>
+          <li>This is a small shared server, so file size and the number of requests are limited. For very sensitive documents, run your own copy.</li>
         </ul>
       </details>
       <p class="foot-meta"><span id="versionTag"></span></p>
