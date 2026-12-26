@@ -13,6 +13,10 @@ FastAPI and pikepdf on the server, plain HTML and JavaScript in the browser. No 
 - **Compress** a PDF, or turn its pages **into images** (both need [Ghostscript](https://ghostscript.com)).
 - **Unlock:** remove the password from a PDF you have the password for.
 
+## How it fits together
+
+![PDF Manager architecture](docs/architecture.svg)
+
 ## Run it
 
 You need Python 3.12 or newer. Ghostscript is optional; without it, Compress and To images are shown

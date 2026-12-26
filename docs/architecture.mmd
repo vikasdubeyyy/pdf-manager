@@ -1,0 +1,22 @@
+flowchart TD
+    subgraph browser [In the browser]
+        page["Page<br/>index.html"]
+        ui["Tools and uploads<br/>app.js"]
+        rules["File and page-range checks<br/>rules.js"]
+    end
+    subgraph server [FastAPI server]
+        api["Routes and size limits<br/>main.py"]
+        ops["PDF operations<br/>pdfops.py"]
+    end
+    subgraph libs [PDF libraries]
+        pikepdf["Read and write PDFs<br/>pikepdf"]
+        gs["Compress and render pages<br/>Ghostscript (optional)"]
+    end
+
+    page -->|loads| ui
+    ui -->|checks with| rules
+    ui -->|uploads files| api
+    api -->|result file| ui
+    api -->|calls| ops
+    ops -->|merge, rotate, watermark| pikepdf
+    ops -->|compress, to images| gs
