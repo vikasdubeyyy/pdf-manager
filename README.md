@@ -3,6 +3,8 @@
 A small PDF toolbox you host yourself, for files you would rather not upload to a stranger's website.
 FastAPI and pikepdf on the server, plain HTML and JavaScript in the browser. No database, no accounts.
 
+**Try it:** https://pdf.vikasdubey.com. Files you use there are uploaded to my server, so run your own copy for anything private.
+
 ![PDF Manager: four PDFs listed for merging, with their sizes and page counts](docs/screenshot.webp)
 
 ## Tools
