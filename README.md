@@ -7,13 +7,24 @@ FastAPI and pikepdf on the server, plain HTML and JavaScript in the browser. No 
 
 ![PDF Manager: four PDFs listed for merging, with their sizes and page counts](docs/screenshot.webp)
 
-## Tools
+## What it does
 
 - **Merge** several PDFs, in the order you choose.
 - **Pages:** extract, reorder or repeat pages.
 - **Rotate** and **watermark**.
 - **Compress** a PDF, or turn its pages **into images** (both need [Ghostscript](https://ghostscript.com)).
 - **Unlock:** remove the password from a PDF you have the password for.
+
+## How your files are handled
+
+- Files are sent to the server you run and processed there, not in the browser.
+- The app does not keep them. Uploads and Ghostscript's working files are temporary and are deleted
+  when the request ends.
+- To keep those temporary files off the disk, mount a RAM-backed `tmpfs` as the temporary folder.
+- There are no analytics, cookies or third-party requests. Responses are `no-store`, and a strict
+  Content-Security-Policy allows only the app's own files.
+- Passwords travel in the request body only and are cleared from the page after use. Start uvicorn
+  with `--no-access-log` if you do not want requests logged.
 
 ## How it fits together
 
@@ -50,17 +61,6 @@ does authentication. `ALLOWED_EMAIL` reads a request header, so it is only safe 
 reached through Cloudflare Access and no other way.
 If you let strangers use your copy, put it behind a proxy that you trust to set `CF-Connecting-IP`
 (the rate limit uses it), and keep the container's memory, CPU and temporary space capped.
-
-## How your files are handled
-
-- Files are sent to the server you run and processed there, not in the browser.
-- The app does not keep them. Uploads and Ghostscript's working files are temporary and are deleted
-  when the request ends.
-- To keep those temporary files off the disk, mount a RAM-backed `tmpfs` as the temporary folder.
-- There are no analytics, cookies or third-party requests. Responses are `no-store`, and a strict
-  Content-Security-Policy allows only the app's own files.
-- Passwords travel in the request body only and are cleared from the page after use. Start uvicorn
-  with `--no-access-log` if you do not want requests logged.
 
 ## Tests
 
